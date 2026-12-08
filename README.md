@@ -71,3 +71,8 @@ See the `example_data/` folder for sample input files.
 - Python 3.11+
 - [aiostreammagic](https://github.com/noahhusby/aiostreammagic)
 - [uv](https://docs.astral.sh/uv/) (for development)
+
+## Tests
+
+Run the test suite locally with `uv run pytest`. The GitHub Actions workflow
+targets Python 3.11 through 3.15 on pushes and pull requests.
