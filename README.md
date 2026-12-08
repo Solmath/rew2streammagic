@@ -9,6 +9,11 @@ rew2streammagic is a Python tool to parse Room EQ Wizard (REW) equalizer descrip
 - Maps REW filter types to StreamMagic-compatible types
 - Communicates with StreamMagic devices to set user EQ parameters
 
+## Prerequisites
+
+- Python >= 3.11
+- uv
+
 ## Usage
 
 1. Prepare a REW filter file (see `example_data/` for samples).
