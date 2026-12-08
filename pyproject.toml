@@ -5,7 +5,8 @@ description = "Apply REW equalizer profiles to StreamMagic device"
 authors = [
     {name = "Solmath",email = "33658856+Solmath@users.noreply.github.com"}
 ]
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICEN[CS]E*"]
 readme = "README.md"
 requires-python = ">=3.11,<4.0"
 dependencies = [
@@ -25,5 +26,5 @@ dev = [
 rew2streammagic = "rew2streammagic.main:cli"
 
 [build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
