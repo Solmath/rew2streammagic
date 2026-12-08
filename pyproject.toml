@@ -1,17 +1,36 @@
 [project]
 name = "rew2streammagic"
-version = "0.3.0"
+version = "0.4.0"
 description = "Apply REW equalizer profiles to StreamMagic device"
 authors = [
     {name = "Solmath",email = "33658856+Solmath@users.noreply.github.com"}
 ]
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.11,<4.0"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Multimedia :: Sound/Audio",
+]
 dependencies = [
     "aiostreammagic>=2.13.2,<3.0",
     "packaging>=26.0,<27",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Solmath/rew2streammagic"
+Issues = "https://github.com/Solmath/rew2streammagic/issues"
 
 [dependency-groups]
 dev = [
@@ -25,5 +44,5 @@ dev = [
 rew2streammagic = "rew2streammagic.main:cli"
 
 [build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
