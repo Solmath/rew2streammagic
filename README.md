@@ -9,74 +9,58 @@ rew2streammagic is a Python tool to parse Room EQ Wizard (REW) equalizer descrip
 - Maps REW filter types to StreamMagic-compatible types
 - Communicates with StreamMagic devices to set user EQ parameters
 
-## Prerequisites
-
-- Python >= 3.11
-- uv
-
 ## Usage
 
-1. Prepare a REW filter file (see `example_data/` for samples).
-   Active filters must use band numbers 1 through 7 and gains from -6 to +3 dB
-   inclusive. Files exceeding these limits are rejected rather than changed.
-   The `peaking.txt` and `filter_types.txt` samples include out-of-range gains
-   and need adjustment before they can be applied.
-
-1. Install dependencies
-
-    ```bash
-    uv sync
-    ```
-
-1. Run the tool:
-
-    ```bash
-    uv run rew2streammagic <path_to_eq_file>
-    ```
-
-1. The tool will parse the file and send the EQ settings to your StreamMagic device at the specified host IP address, if it is supported by the API version.
-
-## Advanced options
-
-- IP adress of the host can be set with the ```--host``` argument
-
-    ```bash
-    uv run rew2streammagic <path_to_eq_file> --host 192.168.1.50
-    ````
-
-  IP adresses will be validated before attempting connection to ensure proper format.
-
-- To check whether the file can be parsed without connecting to the device:
-
-    ```bash
-    uv run rew2streammagic <path_to_eq_file> --dry-run
-    ```
-
-- Duration of the connection timeout in seconds can be set like this:
-
-    ```bash
-    uv run rew2streammagic <path_to_eq_file> --timeout 10
-    ```
-
-## Reset to Defaults
-
-To reset the EQ to the default values (taken from a CXN 100) run
+Requires Python 3.11 or newer. Install the latest release from PyPI with `uv`
+(recommended):
 
 ```bash
-uv run rew2streammagic ./example_data/default.txt
+uv tool install rew2streammagic
 ```
 
-## Example
+Alternatively, install with `pipx`:
 
-See the `example_data/` folder for sample input files.
+```bash
+pipx install rew2streammagic
+```
 
-## Requirements
+Or install into your active Python environment with `pip`:
 
-- Python 3.11+
-- [aiostreammagic](https://github.com/noahhusby/aiostreammagic)
-- [uv](https://docs.astral.sh/uv/) (for development)
+```bash
+python -m pip install rew2streammagic
+```
 
-## Tests
+Prepare a REW filter file and run:
 
-Run the test suite locally with `uv run pytest`. The GitHub Actions workflow
-targets Python 3.11 through 3.15 on pushes and pull requests.
+```bash
+rew2streammagic <path_to_eq_file>
+```
+
+Active filters must use band numbers 1 through 7 and gains from -6 to +3 dB
+inclusive. Files exceeding these limits are rejected rather than changed.
+
+To reset the EQ to the default values (taken from a CXN 100), download the
+[default EQ file](https://raw.githubusercontent.com/Solmath/rew2streammagic/refs/heads/main/example_data/default.txt)
+and use it as the input file.
+
+Use `--host` to specify the device's IP address:
+
+```bash
+rew2streammagic <path_to_eq_file> --host 192.168.1.50
+```
+
+Use `--dry-run` to check parsing without connecting to the device, or `--timeout`
+to set the connection timeout in seconds:
+
+```bash
+rew2streammagic <path_to_eq_file> --dry-run
+rew2streammagic <path_to_eq_file> --timeout 10
+```
+
+The tool sends the EQ settings to your StreamMagic device if supported by its API
+version. The host IP address is validated before connecting.
+
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, running the
+project locally, sample files, and tests.
