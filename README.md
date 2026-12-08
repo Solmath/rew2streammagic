@@ -4,7 +4,7 @@ rew2streammagic is a Python tool to parse Room EQ Wizard (REW) equalizer descrip
 
 ## Features
 
-- Parse REW filter files and extract the first seven equalizer bands
+- Parse REW filter files with up to seven active equalizer bands
 - Supports various filter types (PEAKING, LOWSHELF, HIGHSHELF, LOWPASS, HIGHPASS)
 - Maps REW filter types to StreamMagic-compatible types
 - Communicates with StreamMagic devices to set user EQ parameters
@@ -17,6 +17,10 @@ rew2streammagic is a Python tool to parse Room EQ Wizard (REW) equalizer descrip
 ## Usage
 
 1. Prepare a REW filter file (see `example_data/` for samples).
+   Active filters must use band numbers 1 through 7 and gains from -6 to +3 dB
+   inclusive. Files exceeding these limits are rejected rather than changed.
+   The `peaking.txt` and `filter_types.txt` samples include out-of-range gains
+   and need adjustment before they can be applied.
 
 1. Install dependencies
 

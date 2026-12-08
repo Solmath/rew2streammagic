@@ -1,6 +1,6 @@
 """
 Main entry point for parsing a Room EQ Wizard (REW) equalizer description file
-and extracting the first seven equalizer band settings.
+and extracting equalizer band settings.
 """
 
 import argparse
@@ -38,7 +38,7 @@ def parse_eq_file(file_path):
         "HP": "HIGHPASS",
     }
     band_pattern = re.compile(
-        r"^Filter\s+(\d+):\s+ON\s+([A-Z]+)\s+Fc\s+([\d.]+)\s*Hz(?:\s+Gain\s+([\-\d.]+)\s*dB)?(?:\s+Q\s+([\d.]+))?"
+        r"^Filter\s+(\d+):\s+ON\s+([A-Z]+)\s+Fc\s+([\d.]+)\s*Hz(?:\s+Gain\s+([+\-\d.]+)\s*dB)?(?:\s+Q\s+([\d.]+))?"
     )
 
     try:
@@ -47,9 +47,22 @@ def parse_eq_file(file_path):
                 match = band_pattern.match(line.strip())
                 if match:
                     band_num = int(match.group(1)) - 1  # zero-based index
+                    if not 0 <= band_num < 7:
+                        raise ValueError(
+                            f"Invalid band {band_num + 1}: band number must be 1 to 7"
+                        )
+                    if len(bands) >= 7:
+                        raise ValueError("A maximum of 7 active bands is supported")
+                    if match.group(4) is None and re.search(r"\bGain\b", line):
+                        raise ValueError(f"Invalid gain for band {band_num + 1}")
                     filter_type = match.group(2)
                     freq = float(match.group(3))
                     gain = float(match.group(4)) if match.group(4) is not None else None
+                    if gain is not None and not -6 <= gain <= 3:
+                        raise ValueError(
+                            f"Invalid gain for band {band_num + 1}: {gain} dB; "
+                            "gain must be between -6 and +3 dB"
+                        )
                     q = float(match.group(5)) if match.group(5) is not None else None
                     mapped_filter = filter_map.get(filter_type, filter_type)
 
@@ -62,8 +75,6 @@ def parse_eq_file(file_path):
                             q=q,
                         )
                         bands.append(band)
-                        if len(bands) == 7:
-                            break
                     except (KeyError, ValueError) as e:
                         logger.warning(f"Skipping invalid band {band_num}: {e}")
                         continue
@@ -72,6 +83,8 @@ def parse_eq_file(file_path):
         raise
     except OSError as e:
         logger.error(f"Error reading file {file_path}: {e}")
+        raise
+    except ValueError:
         raise
     except Exception as e:
         logger.error(f"Unexpected error parsing file {file_path}: {e}")
