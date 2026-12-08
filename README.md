@@ -9,20 +9,25 @@ rew2streammagic is a Python tool to parse Room EQ Wizard (REW) equalizer descrip
 - Maps REW filter types to StreamMagic-compatible types
 - Communicates with StreamMagic devices to set user EQ parameters
 
+## Prerequisites
+
+- Python >= 3.11
+- uv
+
 ## Usage
 
 1. Prepare a REW filter file (see `example_data/` for samples).
 
 1. Install dependencies
 
-    ```sh
-    poetry install
+    ```bash
+    uv sync
     ```
 
 1. Run the tool:
 
-    ```sh
-    poetry run rew2streammagic <path_to_eq_file>
+    ```bash
+    uv run rew2streammagic <path_to_eq_file>
     ```
 
 1. The tool will parse the file and send the EQ settings to your StreamMagic device at the specified host IP address, if it is supported by the API version.
@@ -31,23 +36,31 @@ rew2streammagic is a Python tool to parse Room EQ Wizard (REW) equalizer descrip
 
 - IP adress of the host can be set with the ```--host``` argument
 
-    ```sh
-    poetry run rew2streammagic <path_to_eq_file> --host 192.168.1.50
+    ```bash
+    uv run rew2streammagic <path_to_eq_file> --host 192.168.1.50
     ````
 
   IP adresses will be validated before attempting connection to ensure proper format.
 
 - To check whether the file can be parsed without connecting to the device:
 
-    ```sh
-    poetry run rew2streammagic <path_to_eq_file> --dry-run
+    ```bash
+    uv run rew2streammagic <path_to_eq_file> --dry-run
     ```
 
 - Duration of the connection timeout in seconds can be set like this:
 
-    ```sh
-    poetry run rew2streammagic <path_to_eq_file> --timeout 10
+    ```bash
+    uv run rew2streammagic <path_to_eq_file> --timeout 10
     ```
+
+## Reset to Defaults
+
+To reset the EQ to the default values (taken from a CXN 100) run
+
+```bash
+uv run rew2streammagic ./example_data/default.txt
+```
 
 ## Example
 
@@ -55,9 +68,11 @@ See the `example_data/` folder for sample input files.
 
 ## Requirements
 
-> [!WARNING]
-> The changes required for equalizer support are not yet released in aiostreammagic and are only available in this [feature branch](https://github.com/Solmath/aiostreammagic/tree/feature/add-eq-support)
-
 - Python 3.11+
 - [aiostreammagic](https://github.com/noahhusby/aiostreammagic)
-- poetry (for development)
+- [uv](https://docs.astral.sh/uv/) (for development)
+
+## Tests
+
+Run the test suite locally with `uv run pytest`. The GitHub Actions workflow
+targets Python 3.11 through 3.15 on pushes and pull requests.

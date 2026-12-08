@@ -3,18 +3,19 @@ Main entry point for parsing a Room EQ Wizard (REW) equalizer description file
 and extracting the first seven equalizer band settings.
 """
 
-import sys
-import re
+import argparse
 import asyncio
 import ipaddress
 import logging
-import argparse
+import re
+import sys
 from pathlib import Path
+
 from aiohttp import (
     ClientConnectorError,
     ClientError,
 )
-from aiostreammagic import StreamMagicClient, EQBand, UserEQ, EQFilterType, Info
+from aiostreammagic import EQBand, EQFilterType, Info, StreamMagicClient
 from packaging.version import Version
 
 logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
@@ -69,7 +70,7 @@ def parse_eq_file(file_path):
     except FileNotFoundError:
         logger.error(f"File not found: {file_path}")
         raise
-    except IOError as e:
+    except OSError as e:
         logger.error(f"Error reading file {file_path}: {e}")
         raise
     except Exception as e:
@@ -109,7 +110,10 @@ async def connect_and_apply_eq(host, bands, timeout=5):
             if Version(info.api_version) >= Version("1.9"):
                 print("Applying EQ settings...")
                 await client.set_equalizer_params(bands)
-                applied: UserEQ = client.audio.user_eq
+                applied = client.audio.user_eq
+                if applied is None:
+                    logger.error("Device did not report the applied EQ settings.")
+                    return False
                 print()
                 print(f"Applied EQ (enabled: {applied.enabled}):")
                 _print_bands(applied.bands)
@@ -121,7 +125,7 @@ async def connect_and_apply_eq(host, bands, timeout=5):
 
         return True
 
-    except (TimeoutError, asyncio.TimeoutError):
+    except TimeoutError:
         logger.error(f"Connection timed out to {host}")
         return False
     except ClientConnectorError:
@@ -132,9 +136,6 @@ async def connect_and_apply_eq(host, bands, timeout=5):
         return False
     except OSError as e:
         logger.error(f"Network error connecting to {host}: {e}")
-        return False
-    except Exception as e:
-        logger.error(f"Unexpected error connecting to {host}: {e}")
         return False
 
 
@@ -179,8 +180,8 @@ async def main(eq_file_path, host, timeout=5, dry_run=False):
     except KeyboardInterrupt:
         print("\nOperation cancelled by user")
         return 1
-    except Exception as e:
-        logger.error(f"Unexpected error in main: {e}")
+    except (OSError, ValueError) as e:
+        logger.error(f"Error in main: {e}")
         return 1
 
 
@@ -228,9 +229,6 @@ Examples:
         sys.exit(exit_code)
     except KeyboardInterrupt:
         print("\nOperation cancelled by user")
-        sys.exit(1)
-    except Exception as e:
-        print(f"Fatal error: {e}")
         sys.exit(1)
 
 
